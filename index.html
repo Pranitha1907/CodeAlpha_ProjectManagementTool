@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow - Project Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0a0a0f;
+      --card: #13131a;
+      --border: #2a2a3a;
+      --accent: #6c63ff;
+      --accent2: #a78bfa;
+      --green: #00f5a0;
+      --red: #ff4d6d;
+      --yellow: #ffd60a;
+      --blue: #00d9f5;
+      --text: #e8e8f0;
+      --muted: #666680;
+      --white: #ffffff;
+    }
+    body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; justify-content: space-between;
+      align-items: center; position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-size: 20px; font-weight: 700; color: var(--white); }
+    .logo span { color: var(--accent2); }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .nav-user { font-size: 13px; color: var(--muted); }
+    .nav-user span { color: var(--accent2); font-weight: 600; }
+
+    /* ── Buttons ── */
+    button { cursor: pointer; font-family: 'Poppins', sans-serif; transition: all 0.2s; }
+    .btn {
+      border: none; border-radius: 8px; padding: 9px 18px;
+      font-size: 13px; font-weight: 600;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--white); }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; padding: 8px 16px; font-size: 13px;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { background: transparent; border: 1px solid var(--red); color: var(--red); border-radius: 6px; padding: 5px 12px; font-size: 12px; }
+    .btn-danger:hover { background: var(--red); color: var(--white); }
+    .btn-green { background: var(--green); color: var(--bg); border: none; border-radius: 8px; padding: 9px 18px; font-size: 13px; font-weight: 700; }
+    .btn-logout { background: transparent; border: 1px solid var(--red); color: var(--red); border-radius: 8px; padding: 8px 16px; font-size: 13px; }
+    .btn-logout:hover { background: var(--red); color: var(--white); }
+
+    /* ── Pages ── */
+    .page { display: none; padding: 28px 20px; max-width: 1100px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* ── Auth ── */
+    .auth-wrap {
+      max-width: 400px; margin: 40px auto;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px;
+    }
+    .auth-wrap h2 { font-size: 24px; color: var(--white); margin-bottom: 6px; }
+    .auth-wrap p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+    label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    input, textarea, select {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text);
+      font-family: 'Poppins', sans-serif; font-size: 14px;
+      padding: 10px 14px; outline: none; transition: border-color 0.2s; width: 100%;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    select option { background: var(--card); }
+    textarea { resize: none; }
+    .btn-auth {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: var(--white); border: none; border-radius: 10px;
+      padding: 12px; font-size: 15px; font-weight: 600;
+      cursor: pointer; width: 100%; margin-top: 6px;
+    }
+    .btn-auth:hover { opacity: 0.88; }
+    .auth-switch { text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); }
+    .auth-switch a { color: var(--accent2); cursor: pointer; }
+
+    /* ── Dashboard ── */
+    .page-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px;
+    }
+    .page-header h2 { font-size: 22px; font-weight: 700; color: var(--white); }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 32px; }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; text-align: center;
+    }
+    .stat-icon { font-size: 24px; margin-bottom: 8px; }
+    .stat-val { font-size: 26px; font-weight: 700; color: var(--white); }
+    .stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── Projects Grid ── */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .project-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+      cursor: pointer; transition: all 0.2s;
+      animation: fadeIn 0.3s ease;
+    }
+    .project-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+
+    .project-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .project-name { font-size: 16px; font-weight: 700; color: var(--white); }
+    .project-desc { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+    .project-meta { display: flex; justify-content: space-between; align-items: center; }
+    .project-tasks { font-size: 12px; color: var(--muted); }
+    .project-tasks span { color: var(--accent2); font-weight: 600; }
+
+    .badge { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+    .badge-active { background: rgba(0,245,160,0.15); color: var(--green); }
+    .badge-done   { background: rgba(108,99,255,0.15); color: var(--accent2); }
+    .badge-hold   { background: rgba(255,214,10,0.15); color: var(--yellow); }
+
+    /* ── Task Board (Kanban) ── */
+    .board-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .board-title { font-size: 20px; font-weight: 700; color: var(--white); }
+
+    .kanban { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .kanban-col {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px;
+    }
+    .col-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .col-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+    .col-todo   .col-title { color: var(--yellow); }
+    .col-doing  .col-title { color: var(--blue); }
+    .col-done   .col-title { color: var(--green); }
+    .col-count {
+      font-size: 11px; font-weight: 700; padding: 3px 9px;
+      border-radius: 20px; background: var(--border); color: var(--muted);
+    }
+
+    .task-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px;
+      animation: fadeIn 0.2s ease;
+    }
+    .task-title { font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 6px; }
+    .task-desc  { font-size: 12px; color: var(--muted); margin-bottom: 8px; line-height: 1.5; }
+    .task-assignee { font-size: 11px; color: var(--accent2); margin-bottom: 8px; }
+    .task-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-move {
+      background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 6px; padding: 4px 10px; font-size: 11px;
+    }
+    .btn-move:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── Comments ── */
+    .task-comments { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .task-comment { font-size: 11px; color: var(--muted); padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .task-comment span { color: var(--accent2); font-weight: 600; }
+    .comment-row { display: flex; gap: 6px; margin-top: 8px; }
+    .comment-row input { flex: 1; font-size: 12px; padding: 7px 10px; }
+    .btn-cmt {
+      background: var(--accent); color: var(--white); border: none;
+      border-radius: 6px; padding: 7px 12px; font-size: 12px; font-weight: 600;
+    }
+
+    /* ── Add Task Form ── */
+    .add-task-form {
+      background: var(--bg); border: 1px dashed var(--border);
+      border-radius: 10px; padding: 14px; margin-top: 6px;
+    }
+    .add-task-form input, .add-task-form textarea, .add-task-form select { margin-bottom: 8px; font-size: 13px; }
+    .form-row { display: flex; gap: 8px; }
+    .form-row input { flex: 1; }
+
+    .empty { text-align: center; color: var(--muted); font-size: 12px; padding: 16px 0; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--card); border: 1px solid var(--accent);
+      color: var(--accent); padding: 10px 20px; border-radius: 8px;
+      font-size: 13px; opacity: 0; transition: all 0.3s ease;
+      pointer-events: none; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 600px) {
+      .kanban { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .projects-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <div class="logo">Task<span>Flow</span></div>
+  <div class="nav-right">
+    <span class="nav-user" id="nav-user"></span>
+    <button class="btn-outline" onclick="showPage('dashboard')" id="dash-btn">📊 Dashboard</button>
+    <button class="btn-logout" onclick="logoutUser()" id="logout-btn">Logout</button>
+  </div>
+</nav>
+
+<!-- LOGIN -->
+<div class="page active" id="page-login">
+  <div class="auth-wrap">
+    <h2>👋 Login</h2>
+    <p>Welcome to TaskFlow</p>
+    <div class="form-group"><label>Email</label><input type="email" id="login-email" placeholder="you@email.com"/></div>
+    <div class="form-group"><label>Password</label><input type="password" id="login-password" placeholder="••••••••"/></div>
+    <button class="btn-auth" onclick="loginUser()">Login →</button>
+    <p class="auth-switch">No account? <a onclick="showPage('register')">Register</a></p>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <h2>🚀 Register</h2>
+    <p>Create your TaskFlow account</p>
+    <div class="form-group"><label>Name</label><input type="text" id="reg-name" placeholder="Your name"/></div>
+    <div class="form-group"><label>Email</label><input type="email" id="reg-email" placeholder="you@email.com"/></div>
+    <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="Min 6 chars"/></div>
+    <button class="btn-auth" onclick="registerUser()">Create Account →</button>
+    <p class="auth-switch">Have account? <a onclick="showPage('login')">Login</a></p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page" id="page-dashboard">
+  <div class="page-header">
+    <h2>📊 Dashboard</h2>
+    <button class="btn btn-primary" onclick="showCreateProject()">+ New Project</button>
+  </div>
+
+  <!-- Create Project Form -->
+  <div id="create-project-form" style="display:none; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px; margin-bottom:24px;">
+    <h3 style="color:var(--white); margin-bottom:16px;">Create New Project</h3>
+    <div class="form-group"><label>Project Name</label><input type="text" id="proj-name" placeholder="e.g. Website Redesign"/></div>
+    <div class="form-group"><label>Description</label><textarea id="proj-desc" rows="2" placeholder="What is this project about?"></textarea></div>
+    <div class="form-row">
+      <button class="btn btn-primary" onclick="createProject()">Create Project</button>
+      <button class="btn btn-outline" onclick="document.getElementById('create-project-form').style.display='none'">Cancel</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-icon">📁</div><div class="stat-val" id="stat-projects">0</div><div class="stat-lbl">Projects</div></div>
+    <div class="stat-box"><div class="stat-icon">📋</div><div class="stat-val" id="stat-tasks">0</div><div class="stat-lbl">Total Tasks</div></div>
+    <div class="stat-box"><div class="stat-icon">✅</div><div class="stat-val" id="stat-done">0</div><div class="stat-lbl">Completed</div></div>
+    <div class="stat-box"><div class="stat-icon">⏳</div><div class="stat-val" id="stat-pending">0</div><div class="stat-lbl">Pending</div></div>
+  </div>
+
+  <h3 style="color:var(--white); margin-bottom:16px; font-size:18px;">Your Projects</h3>
+  <div class="projects-grid" id="projects-grid"></div>
+</div>
+
+<!-- PROJECT BOARD -->
+<div class="page" id="page-board">
+  <div class="board-header">
+    <div>
+      <button class="btn btn-outline" style="margin-bottom:8px" onclick="showPage('dashboard')">← Back</button>
+      <div class="board-title" id="board-title">Project Board</div>
+    </div>
+    <button class="btn btn-primary" onclick="toggleAddTask()">+ Add Task</button>
+  </div>
+
+  <!-- Add Task Form -->
+  <div id="add-task-form" style="display:none; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:20px;">
+    <h3 style="color:var(--white); margin-bottom:14px; font-size:15px;">Add New Task</h3>
+    <div class="form-group"><label>Task Title</label><input type="text" id="task-title" placeholder="e.g. Design homepage"/></div>
+    <div class="form-group"><label>Description</label><textarea id="task-desc" rows="2" placeholder="Task details..."></textarea></div>
+    <div class="form-row">
+      <div class="form-group" style="flex:1"><label>Assignee</label><input type="text" id="task-assignee" placeholder="Assign to..."/></div>
+      <div class="form-group" style="flex:1"><label>Priority</label>
+        <select id="task-priority">
+          <option value="🔴 High">🔴 High</option>
+          <option value="🟡 Medium" selected>🟡 Medium</option>
+          <option value="🟢 Low">🟢 Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <button class="btn btn-primary" onclick="addTask()">Add Task</button>
+      <button class="btn btn-outline" onclick="toggleAddTask()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Kanban Board -->
+  <div class="kanban">
+    <div class="kanban-col col-todo">
+      <div class="col-header">
+        <span class="col-title">📋 To Do</span>
+        <span class="col-count" id="count-todo">0</span>
+      </div>
+      <div id="col-todo"></div>
+    </div>
+    <div class="kanban-col col-doing">
+      <div class="col-header">
+        <span class="col-title">⚡ In Progress</span>
+        <span class="col-count" id="count-doing">0</span>
+      </div>
+      <div id="col-doing"></div>
+    </div>
+    <div class="kanban-col col-done">
+      <div class="col-header">
+        <span class="col-title">✅ Done</span>
+        <span class="col-count" id="count-done">0</span>
+      </div>
+      <div id="col-done"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── State ──
+  let users    = JSON.parse(localStorage.getItem('tf_users')    || '[]');
+  let projects = JSON.parse(localStorage.getItem('tf_projects') || '[]');
+  let tasks    = JSON.parse(localStorage.getItem('tf_tasks')    || '[]');
+  let currentUser    = JSON.parse(localStorage.getItem('tf_current')  || 'null');
+  let currentProject = null;
+
+  // ── Init ──
+  window.onload = function() {
+    if (!currentUser) { hideNavBtns(); showPage('login'); }
+    else { showNavBtns(); showPage('dashboard'); }
+  };
+
+  function showNavBtns() {
+    document.getElementById('dash-btn').style.display = 'block';
+    document.getElementById('logout-btn').style.display = 'block';
+    document.getElementById('nav-user').innerHTML = `👤 <span style="color:var(--accent2)">${currentUser.name}</span>`;
+  }
+  function hideNavBtns() {
+    document.getElementById('dash-btn').style.display = 'none';
+    document.getElementById('logout-btn').style.display = 'none';
+    document.getElementById('nav-user').innerHTML = '';
+  }
+
+  // ── Page ──
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    if (page === 'dashboard') renderDashboard();
+    if (page === 'board') renderBoard();
+    window.scrollTo(0, 0);
+  }
+
+  // ── Auth ──
+  function registerUser() {
+    const name     = document.getElementById('reg-name').value.trim();
+    const email    = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    if (!name || !email || !password) { showToast('Fill all fields!'); return; }
+    if (password.length < 6) { showToast('Password min 6 chars!'); return; }
+    if (users.find(u => u.email === email)) { showToast('Email exists!'); return; }
+    users.push({ id: Date.now(), name, email, password });
+    localStorage.setItem('tf_users', JSON.stringify(users));
+    showToast('Account created! Login ✅');
+    showPage('login');
+  }
+
+  function loginUser() {
+    const email    = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    if (!email || !password) { showToast('Fill all fields!'); return; }
+    const user = users.find(u => u.email === email && u.password === password);
+    if (!user) { showToast('Wrong credentials!'); return; }
+    currentUser = user;
+    localStorage.setItem('tf_current', JSON.stringify(currentUser));
+    showNavBtns();
+    showToast(`Welcome, ${user.name}! 🚀`);
+    showPage('dashboard');
+  }
+
+  function logoutUser() {
+    currentUser = null;
+    localStorage.removeItem('tf_current');
+    hideNavBtns();
+    showPage('login');
+  }
+
+  // ── Dashboard ──
+  function renderDashboard() {
+    const myProjects = projects.filter(p => p.userId === currentUser.id);
+    const myTasks    = tasks.filter(t => myProjects.some(p => p.id === t.projectId));
+    const doneTasks  = myTasks.filter(t => t.status === 'done');
+
+    document.getElementById('stat-projects').textContent = myProjects.length;
+    document.getElementById('stat-tasks').textContent    = myTasks.length;
+    document.getElementById('stat-done').textContent     = doneTasks.length;
+    document.getElementById('stat-pending').textContent  = myTasks.length - doneTasks.length;
+
+    const grid = document.getElementById('projects-grid');
+    if (myProjects.length === 0) {
+      grid.innerHTML = '<div style="color:var(--muted);font-size:14px;padding:20px">No projects yet. Create one! 📁</div>';
+      return;
+    }
+    grid.innerHTML = myProjects.map(p => {
+      const pTasks = tasks.filter(t => t.projectId === p.id);
+      const done   = pTasks.filter(t => t.status === 'done').length;
+      return `
+        <div class="project-card" onclick="openProject(${p.id})">
+          <div class="project-top">
+            <div class="project-name">📁 ${p.name}</div>
+            <button class="btn-danger" onclick="deleteProject(event, ${p.id})">✕</button>
+          </div>
+          <div class="project-desc">${p.desc || 'No description'}</div>
+          <div class="project-meta">
+            <div class="project-tasks"><span>${done}</span>/${pTasks.length} tasks done</div>
+            <span class="badge badge-active">Active</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function showCreateProject() {
+    const form = document.getElementById('create-project-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function createProject() {
+    const name = document.getElementById('proj-name').value.trim();
+    const desc = document.getElementById('proj-desc').value.trim();
+    if (!name) { showToast('Enter project name!'); return; }
+    projects.push({ id: Date.now(), userId: currentUser.id, name, desc, created: new Date().toLocaleDateString() });
+    localStorage.setItem('tf_projects', JSON.stringify(projects));
+    document.getElementById('proj-name').value = '';
+    document.getElementById('proj-desc').value = '';
+    document.getElementById('create-project-form').style.display = 'none';
+    renderDashboard();
+    showToast('Project created! 📁');
+  }
+
+  function deleteProject(e, id) {
+    e.stopPropagation();
+    projects = projects.filter(p => p.id !== id);
+    tasks    = tasks.filter(t => t.projectId !== id);
+    localStorage.setItem('tf_projects', JSON.stringify(projects));
+    localStorage.setItem('tf_tasks',    JSON.stringify(tasks));
+    renderDashboard();
+    showToast('Project deleted!');
+  }
+
+  // ── Board ──
+  function openProject(id) {
+    currentProject = projects.find(p => p.id === id);
+    showPage('board');
+  }
+
+  function renderBoard() {
+    if (!currentProject) return;
+    document.getElementById('board-title').textContent = '📁 ' + currentProject.name;
+
+    const pTasks = tasks.filter(t => t.projectId === currentProject.id);
+    const todo   = pTasks.filter(t => t.status === 'todo');
+    const doing  = pTasks.filter(t => t.status === 'doing');
+    const done   = pTasks.filter(t => t.status === 'done');
+
+    document.getElementById('count-todo').textContent  = todo.length;
+    document.getElementById('count-doing').textContent = doing.length;
+    document.getElementById('count-done').textContent  = done.length;
+
+    document.getElementById('col-todo').innerHTML  = todo.length  ? todo.map(t  => taskCard(t)).join('')  : '<div class="empty">No tasks</div>';
+    document.getElementById('col-doing').innerHTML = doing.length ? doing.map(t => taskCard(t)).join('') : '<div class="empty">No tasks</div>';
+    document.getElementById('col-done').innerHTML  = done.length  ? done.map(t  => taskCard(t)).join('')  : '<div class="empty">No tasks</div>';
+  }
+
+  function taskCard(task) {
+    const comments = task.comments || [];
+    const cmtHtml  = comments.map(c => `<div class="task-comment"><span>${c.author}:</span> ${c.text}</div>`).join('');
+    const moveBtn  =
+      task.status === 'todo'  ? `<button class="btn-move" onclick="moveTask(${task.id},'doing')">→ In Progress</button>` :
+      task.status === 'doing' ? `<button class="btn-move" onclick="moveTask(${task.id},'done')">→ Done</button><button class="btn-move" onclick="moveTask(${task.id},'todo')">← Back</button>` :
+                                `<button class="btn-move" onclick="moveTask(${task.id},'doing')">← Reopen</button>`;
+    return `
+      <div class="task-card">
+        <div class="task-title">${task.title}</div>
+        ${task.desc ? `<div class="task-desc">${task.desc}</div>` : ''}
+        ${task.assignee ? `<div class="task-assignee">👤 ${task.assignee}</div>` : ''}
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">${task.priority}</div>
+        <div class="task-actions">
+          ${moveBtn}
+          <button class="btn-danger" onclick="deleteTask(${task.id})">✕</button>
+        </div>
+        <div class="task-comments">
+          ${cmtHtml}
+          <div class="comment-row">
+            <input class="comment-input" id="cmt-${task.id}" placeholder="Add comment..."/>
+            <button class="btn-cmt" onclick="addTaskComment(${task.id})">→</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleAddTask() {
+    const form = document.getElementById('add-task-form');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function addTask() {
+    const title    = document.getElementById('task-title').value.trim();
+    const desc     = document.getElementById('task-desc').value.trim();
+    const assignee = document.getElementById('task-assignee').value.trim();
+    const priority = document.getElementById('task-priority').value;
+    if (!title) { showToast('Enter task title!'); return; }
+    tasks.push({
+      id: Date.now(), projectId: currentProject.id,
+      title, desc, assignee, priority,
+      status: 'todo', comments: [],
+      created: new Date().toLocaleDateString()
+    });
+    localStorage.setItem('tf_tasks', JSON.stringify(tasks));
+    document.getElementById('task-title').value    = '';
+    document.getElementById('task-desc').value     = '';
+    document.getElementById('task-assignee').value = '';
+    document.getElementById('add-task-form').style.display = 'none';
+    renderBoard();
+    showToast('Task added! 📋');
+  }
+
+  function moveTask(id, status) {
+    const task = tasks.find(t => t.id === id);
+    if (task) { task.status = status; localStorage.setItem('tf_tasks', JSON.stringify(tasks)); renderBoard(); }
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    localStorage.setItem('tf_tasks', JSON.stringify(tasks));
+    renderBoard();
+    showToast('Task deleted!');
+  }
+
+  function addTaskComment(taskId) {
+    const input = document.getElementById('cmt-' + taskId);
+    const text  = input?.value.trim();
+    if (!text) return;
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) return;
+    if (!task.comments) task.comments = [];
+    task.comments.push({ author: currentUser.name, text });
+    localStorage.setItem('tf_tasks', JSON.stringify(tasks));
+    renderBoard();
+    showToast('Comment added! 💬');
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
